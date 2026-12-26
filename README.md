@@ -1,3 +1,7 @@
 # 怪獸成長記
-單一檔案 `index.html` 的 2D 網頁遊戲，電腦和手機都能玩。
-遊戲數字在 `index.html` 的 `SET`、`KIND`。放到 GitHub Pages 時，把 `index.html` 放在根目錄即可。
+2D 網頁遊戲，電腦、手機和平板都能玩：https://kkbibistream.github.io/monster-grow/
+
+- 遊戲數字在 `index.html` 的 `SET`、`KIND`、`ORE`；題目在 `BANK` 和 `mathQ`。
+- 改了中文字以後，要跑 `tools/build_zhuyin.py` 重做注音字型；破音字在 `PHR`。
+- 每次更新，`index.html` 的 `VER`、字型網址的 `?v=` 和 `version.txt` 要一起加 1。
+- 注音字型 `zhuyin.woff2` 取自字嗨注音 BpmfHuninn（ButTaiwan/bpmfvs），以 SIL Open Font License 1.1 授權，見 `OFL.txt`。
