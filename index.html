@@ -4,13 +4,14 @@
 <meta charset="utf-8">
 <title>怪獸成長記</title>
 <meta name="claude:search" content="A 2D action role-playing game in Traditional Chinese. The player is a small knight with a sword and shield who fights monsters, levels up, upgrades gear and beats three 500 HP bosses, with an iron golem protecting beginners. Bright cartoon look with a meadow, a canyon and a volcano. Also: monster game, level-up game, RPG, brawler.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
 <style>
 :root{color-scheme:light;--ink:#1d2440;--paper:#fff8e3;--red:#e2403a;--sun:#ffc933;--steel:#c9d3dc}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;overflow:hidden}
-body{background:#58b7e8;color:var(--ink);font:17px/1.5 Huninn,"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+body{background:#58b7e8;color:var(--ink);font:17px/1.5 Huninn,"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+html,canvas,#hud,#hud *{touch-action:none}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 button{font:inherit;color:var(--ink);cursor:pointer;border:3px solid var(--ink);border-radius:14px;background:#fff;min-height:44px;padding:6px 16px;box-shadow:0 4px 0 var(--ink);touch-action:manipulation}
 button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
@@ -435,6 +436,13 @@ if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');
 for(const[i,k]of[['bA','atk'],['bB','block'],['bS','spin']]){const b=$(i);b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);key.add(k)});for(const x of['pointerup','pointercancel'])b.addEventListener(x,()=>key.delete(k))}
 {const s=$('stick'),n=s.firstElementChild,mv=e=>{const r=s.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/45,y=(e.clientY-r.top-r.height/2)/45;const l=Math.max(1,Math.hypot(x,y));joy.x=x/l;joy.y=y/l;n.style.transform=`translate(${joy.x*40}px,${joy.y*40}px)`};
  s.addEventListener('pointerdown',e=>{s.setPointerCapture(e.pointerId);mv(e)});s.addEventListener('pointermove',e=>{if(s.hasPointerCapture(e.pointerId))mv(e)});for(const x of['pointerup','pointercancel'])s.addEventListener(x,()=>{joy.x=joy.y=0;n.style.transform=''})}
+// iPad 和 iPhone：不讓兩根手指或連點把畫面放大（已經放大時，讓玩家可以縮回來）
+const zoomed=()=>(window.visualViewport?.scale||1)>1.05;
+const noZoom=e=>{if(e.cancelable&&!zoomed())e.preventDefault()};
+for(const x of['gesturestart','gesturechange','gestureend','dblclick'])document.addEventListener(x,noZoom,{passive:false});
+document.addEventListener('touchstart',e=>{if(e.touches.length>1&&zoomed())return;if(e.target.closest('.pad')||e.target==cv){if(e.cancelable)e.preventDefault()}},{passive:false});
+document.addEventListener('touchmove',e=>{if(G.mode=='play'||e.touches.length>1)noZoom(e)},{passive:false});
+document.addEventListener('touchend',e=>{if(e.target.closest('.pad')||e.target==cv)noZoom(e)},{passive:false});
 addEventListener('resize',resize);
 let last=0;
 function frame(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;if(G.mode=='play'){step(dt);hud()}else if(G.mode=='title')G.t+=calm?0:dt;render();if(!G.stop)requestAnimationFrame(frame)}
