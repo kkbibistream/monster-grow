@@ -6,9 +6,9 @@
 <meta name="claude:search" content="A 2D action role-playing game in Traditional Chinese. The player is a small knight with a sword and shield who fights monsters, levels up, upgrades gear, answers maths, Chinese, English and science quiz questions from treasure chests, and beats 35 bosses, alone or with up to three friends in a private room, with 30,000 HP each across seven block-style biomes, with an iron golem protecting beginners. Bright cartoon look. Also: educational game, monster game, level-up game, RPG, brawler.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
-<link rel="preload" href="zhuyin.woff2?v=7" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="zhuyin.woff2?v=8" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face{font-family:Zhu;src:url("zhuyin.woff2?v=7") format("woff2");font-display:swap}
+@font-face{font-family:Zhu;src:url("zhuyin.woff2?v=8") format("woff2");font-display:swap}
 :root{color-scheme:light;--ink:#1d2440;--paper:#fff8e3;--red:#e2403a;--sun:#ffc933;--steel:#c9d3dc}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;overflow:hidden}
@@ -84,6 +84,10 @@ kbd{font:inherit;background:#fff;border:2px solid var(--ink);border-radius:7px;p
 #room h3{font-weight:400;font-size:1.05em;margin:6px 0}#room #knock{position:static;transform:none;margin:10px auto;max-width:100%}
 @media(max-width:560px){.zy{font-size:17px!important}.zy #quest{font-size:15px}.zy #qQ{font-size:26px}.zy #qA button{font-size:23px}.zy #qE{font-size:20px}.zy #toast{font-size:20px}.zy #bB,.zy #bS{font-size:16px}.zy #me{width:58vw}.zy .bar b{font-size:13px}.card{padding:16px 14px 20px}#boss{top:178px;width:80vw}#toast{top:245px}#rNum{font-size:48px}#acts{bottom:100px}#tools,.zy #tools{top:122px;left:10px;right:10px;max-width:none;gap:5px;justify-content:flex-start}#tools button{padding:4px 7px;font-size:15px}#says{top:172px}}
 @media(max-height:450px){#quest{left:46%!important}.zy{font-size:17px!important}.zy #quest{font-size:14px}.zy #toast{font-size:19px}.zy #me{width:250px}.zy #bB,.zy #bS{font-size:16px}.zy #boss{font-size:20px}#stick{left:7vw;bottom:44px}#acts{right:5vw;bottom:24px}#quest{bottom:6px;font-size:14px;max-width:44vw}#title h1{font-size:44px}#title p{margin-top:4px}#boss{top:64px;width:36vw}#toast{top:124px;padding:5px 16px;font-size:17px}#title>div>div:last-child{display:flex;flex-direction:row-reverse;justify-content:flex-end;align-items:center;gap:12px}#title #keys,#title #tkeys{margin:0}.card{padding:12px 20px 16px}#set{margin:8px 0 12px}}
+/* 手機：訊息變成一小條，放在下面任務的位置，不擋住怪獸 */
+@media(max-width:560px),(max-height:450px){#toast,.zy #toast{top:auto;bottom:14px;font-size:15px;padding:5px 12px;border-width:2px;border-radius:12px;max-width:92vw;pointer-events:none}#toast:not([hidden])~#quest{visibility:hidden}
+#knock{top:172px;padding:6px 10px;gap:6px;font-size:15px;border-width:2px}#knock button{padding:4px 12px;font-size:16px}}
+@media(max-height:450px){#toast,.zy #toast{left:46%;bottom:6px;font-size:14px;max-width:44vw}#knock{top:64px}}
 #set{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:10px;margin:14px 0 20px}
 #set div{background:#fff;border-radius:16px;padding:10px 6px}
 #set svg{width:68px;height:68px;display:block;margin:auto}
@@ -151,6 +155,7 @@ const SET={
   spinAt:3,          // 幾級學會旋風斬
   maxLv:99,          // 最高等級
   chestEvery:5,      // 打敗幾隻怪獸出現一個知識寶箱
+  palGap:60,         // 和朋友連線時，兩次問題中間至少隔幾秒
   wiseHit:1500       // 智慧一擊打 BOSS 幾滴血
 };
 // 小怪：n 名字, f 攻擊倍數, sp 速度, r 大小
@@ -219,7 +224,7 @@ function wake(){try{ac??=new(window.AudioContext||window.webkitAudioContext)();a
 // ---------- 注音 ----------
 // 注音在 zhuyin.woff2 字型裡。有些字有很多讀音，這裡寫哪個詞要唸第幾個音（0 是第一個）。
 const PHR='和1 一1個1 哪一1個1 兩個1 幾個1 這個1 那個1 半個1 每個1 沒關係1 累倒1 一2會2兒1 養分1 好處1 媽媽1 兔子1 葉子1 脖子1 房子1 沙子1 梯子1 車子1 靴子1 蓋房子1 樣子1 數1一2數1 來數1 寶寶1 飛得1 跑得1 走得1 變得1 放得1下 意思2 音樂1 音樂1的樂1 為1什麼 因為1 相1反 空1白鍵 高興1 寶藏1 東西1 睡覺1 重1新 鑽1石 長1大 成長1 長1出 先長1 再長1 會長1 船長1 獅子1 進得1來 打得1 長1大的長1 「長1大」的「長1 「音樂1」的「樂1 石頭1 木頭1 羊圈1 星期一0'.split(' ').map(w=>{const t=[...w.replace(/\d/g,'')],v={};let i=-1;for(const ch of w)/\d/.test(ch)?v[i]=+ch:i++;return{t:t.join(''),n:t.length,v}}).sort((a,b)=>b.n-a.n);
-const T4='上下不世事二亮件任企位住作例便係個倍倒候做備傲像兔入共具再冒冠到剩劍力動務化半厲去又受叫右向告唸問器四困在地坐塊壯夜大太套字定害射對就巨幣幼度座待後快怕怪惡意愛慢慧或戰戲戶扣按掉換撞攝放救敗數料日易是智暗暫暴更最會月木校案棒概樂樣樹橡次正步氏氣沸注洞浪液淨漂漠烈焰照熱燙物獄獸玉現用界畫痛目相盾看睡硬碰碳確礦示穴站第算箭系紀累細綠線練繞繼續置翅肺胃臟自舊色菌萬落葉蓋號被製要見計記設訴試話謝識護變讓象負費賺越路跳踏載輛辦近送這速造進遇運過道那部重量錄錯鍵鏽附電震靜靠面類餵驗鬥鬧麥麵';   // 第四聲的字：前面的「一」和「不」要變成二聲
+const T4='上下不世事二亮件任企位住作例便係個倍倒候做備傲像兔入共具再冒冠到剩劍力動務化半厲去又受叫右向告唸問器四困在地坐塊壯夜大太套字定害射對就巨幣幼度座待後快怕怪惡意愛慢慧或戰戲戶扣按掉換撞攝放救敗數料日易是智暗暫暴更最會月木校案棒概樂樣樹橡次正步氏氣沸注洞浪液淨漂漠烈焰照熱燙物獄獸玉現用界畫痛目相盾看睡硬碰碳確礦示穴站第算箭系紀累細綠線練繞繼續置翅肺胃臟自至舊色菌萬落葉蓋號被製要見計訊記設訴試話謝識護變讓象負費賺越路跳踏載輛辦近送這速造進遇運過道那部重量錄錯鍵鏽附電震靜靠面類餵驗鬥鬧麥麵';   // 第四聲的字：前面的「一」和「不」要變成二聲
 const VS=n=>String.fromCodePoint(0xE01E0+n),bare=t=>t.replace(/\u{E01E0}|\u{E01E1}|\u{E01E2}|\u{E01E3}|\u{E01E4}/gu,'');
 const zc=new Map();
 function Z(t){t=bare(String(t));if(!LEARN.zy||!/[\u4e00-\u9fff]/.test(t))return t;if(zc.has(t))return zc.get(t);
@@ -259,7 +264,10 @@ const putOre=o=>{const z=ZONE[o.z].x;o.x=rnd(z+260,z+1500);o.y=rnd(TOP+70,BOT-10
 function mine(o){o.hp--;o.hit=.12;puff(o.x,o.y-26,o.K.col,6,170);beep(170,.07,'square',.06,120);if(o.hp>0)return;
   if(NET.role=='guest'){NET.gone.set(o.id,G.t);G.ore=G.ore.filter(x=>x!=o);send(NET.c,{t:'o',i:o.id})}
   o.t=rnd(20,32);puff(o.x,o.y-26,'#8d8d96',14,220);hero.coin+=o.K.coin;say(o.x,o.y-58,'挖到'+o.K.n+' +'+o.K.coin,'#9df5f0',19);tune([880,1175]);chestCount(o);store()}
-function chestCount(m){if(!G.chest&&LEARN.on.length&&++G.kills>=(G.chests?SET.chestEvery:2)){G.kills=0;G.chests=1;G.chest={x:m.x,y:m.y,t:0};say(m.x,m.y-78,'知識寶箱！','#ffe14d',22)}}
+// 連線時大家打倒的怪獸都會算進來，所以附近有幾個人，就要多打幾倍，問題才不會一直跳
+const crowd=()=>1+(NET.role?[...NET.pl.values()].filter(p=>p.ok&&Math.abs(p.tx-hero.x)<1300).length:0);
+const askOk=()=>!NET.role||G.t>=(G.nextQ||0);
+function chestCount(m){if(!G.chest&&LEARN.on.length&&++G.kills>=(G.chests?SET.chestEvery:2)*crowd()&&askOk()){G.kills=0;G.chests=1;G.chest={x:m.x,y:m.y,t:0};say(m.x,m.y-78,'知識寶箱！','#ffe14d',22)}}
 function spawn(k,q,bs,x,y){
   const K=bs?BOSS[q]:{...KIND[k],dmg:Math.round((8+q*4)*KIND[k].f),xp:25+q*6,coin:24+q*2},z=ZONE[q].x,m={id:++G.mid,k,K,z:q,hp:K.boss?SET.bossHp:SET.mobHp,cd:rnd(0,1),t:rnd(0,9),dir:-1,hit:0,vx:0,vy:0,mvN:0,rest:2,air:0};m.max=m.hp;
   m.x=m.hx=x??(K.boss?z+1330:rnd(z+280,z+1050));m.y=m.hy=y??(K.boss?620:rnd(TOP+50,BOT-20));
@@ -296,7 +304,7 @@ function gain(x){if(hero.lv>=SET.maxLv)return;hero.xp+=x;let up=0;
   while(hero.lv<SET.maxLv&&hero.xp>=need()){hero.xp-=need();hero.lv++;up=1}
   if(hero.lv>=SET.maxLv)hero.xp=0;
   if(up){hero.hp=maxHp();G.ring=1;tune([440,554,659,880]);puff(hero.x,hero.y-30,'#ffd84a',26,260);
-    toast(hero.lv>=SET.spinAt&&!G.spinSaid?'升到 '+hero.lv+' 級！學會旋風斬'+(document.body.classList.contains('touch')?'，按旋風！':'，按 L！')+'':'升到 '+hero.lv+' 級！你長大了，血也補滿了！');if(hero.lv>=SET.spinAt)G.spinSaid=1}}
+    toast(hero.lv>=SET.spinAt&&!G.spinSaid?'升到 '+hero.lv+' 級！學會旋風斬'+(document.body.classList.contains('touch')?'，按旋風！':'，按 L！')+'':'升到 '+hero.lv+' 級！血補滿了！');if(hero.lv>=SET.spinAt)G.spinSaid=1}}
 function strike(d,from){ // 怪獸打勇者
   if(hero.inv>0||G.mode!='play')return;
   if(!golem.home&&!golem.down&&golem.save<=0&&dist(golem,hero)<150){golem.save=5;golem.x=cl(hero.x+(from.x>hero.x?40:-40),40,W);golem.y=hero.y+4;hurtGolem(d);hero.inv=.5;say(hero.x,hero.y-110,'鐵巨人幫你擋住了！','#fff',20);beep(140,.2,'triangle',.15,90);return}
@@ -334,7 +342,7 @@ function step(dt){
   const fight=myBoss();
   // 鐵巨人
   const g=golem;for(const k of['cd','sw','save'])g[k]=Math.max(0,g[k]-dt);g.hit=Math.max(0,(g.hit||0)-dt);
-  if(!g.home&&h.lv>=SET.golemUntil&&!fight){g.home=true;g.down=0;g.hp=SET.golemHp;toast('你變強了！鐵巨人回去保護村莊了。',4)}
+  if(!g.home&&h.lv>=SET.golemUntil&&!fight){g.home=true;g.down=0;g.hp=SET.golemHp;toast('你變強了！鐵巨人回村莊了。',4)}
   if(g.down>0){g.down-=dt;if(g.down<=0){g.down=0;g.hp=SET.golemHp;toast('鐵巨人站起來了！',2)}}
   else{let tx=g.home?800:h.x-h.dir*75,ty=g.home?560:h.y-14,stop=g.home?8:26,foe,bd=g.home?0:250;
     for(const m of G.mon){const d=dist(m,h);if(d<bd+m.K.r&&(m.mad>0||d<200+m.K.r)&&m.air<=0){bd=d;foe=m}}
@@ -362,7 +370,7 @@ function step(dt){
   for(const o of G.ore){o.hit=Math.max(0,o.hit-dt);if(!guest&&o.t>0&&(o.t-=dt)<=0){putOre(o);if(Math.abs(o.x-h.x)<120)o.x+=o.x>h.x?130:-130}}
   // 知識寶箱和智慧一擊
   if(G.chest){G.chest.t+=dt;if(act&&G.chest.t>.5&&Math.hypot(G.chest.x-h.x,G.chest.y-h.y)<52){const c0=G.chest;G.chest=null;ask('知識寶箱',n=>{const v=Math.round((100+h.lv*10)*(n?.5:1));h.coin+=v;h.hp=Math.min(maxHp(),h.hp+maxHp()*.3);puff(c0.x,c0.y-20,'#ffd84a',20,240);return'得到 '+v+' 金幣，也補了一些血！'});return}}
-  if(act&&fight&&!fight.dead&&LEARN.on.length&&!(fight.jump>0)&&(fight.q||0)<(fight.hp<=fight.max*.25?3:fight.hp<=fight.max*.5?2:fight.hp<=fight.max*.75?1:0)){
+  if(act&&fight&&!fight.dead&&LEARN.on.length&&askOk()&&!(fight.jump>0)&&(fight.q||0)<(fight.hp<=fight.max*.25?3:fight.hp<=fight.max*.5?2:fight.hp<=fight.max*.75?1:0)){
     fight.q=(fight.q||0)+1;const m=fight;ask('智慧一擊！',n=>{const d=wise(m,Math.min(m.hp-1,n?SET.wiseHit>>1:SET.wiseHit));if(!d){hero.coin+=200;return'朋友已經打敗 '+m.K.n+' 了！你得到 200 金幣！'}return m.K.n+'被打掉 '+d+' 滴血，還頭昏了！'});return}
   // 危險圈和火球
   for(const q of G.haz)if((q.t-=dt)<=0){q.x1=1;if(Math.abs(q.x-h.x)>900)continue;puff(q.x,q.y,q.col,14,240);if(!calm)G.shake=Math.max(G.shake,.18);beep(80,.2,'square',.09,40);
@@ -638,7 +646,7 @@ function ask(title,win){
   asked.push(o.q[0]);if(asked.length>7)asked.shift();
   Q={...o,win,miss:0,done:0,at:performance.now()};$('qT').textContent=title;Q.op=mix(o.q.slice(1,4));$('qQ').innerHTML=/注音|怎麼唸/.test(o.q[0])?o.q[0].replace(/「(.+?)」/g,'「<span class="plain">$1</span>」'):o.q[0];$('qE').hidden=$('qG').hidden=true;
   $('qA').innerHTML=Q.op.map((a,i)=>`<button id="qa-${i}">${a}</button>`).join('');
-  hero.inv=2;mode('quiz');$('quiz').scrollTop=0;$('quiz').firstElementChild.focus({preventScroll:true});tune([660,784])}
+  G.nextQ=G.t+SET.palGap;hero.inv=2;mode('quiz');$('quiz').scrollTop=0;$('quiz').firstElementChild.focus({preventScroll:true});tune([660,784])}
 $('qA').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled||!Q||Q.done||performance.now()-Q.at<600)return; // 剛跳出來時先不算，才不會不小心按到
   const good=Q.op[+b.id.slice(3)]==Q.q[1],E0=$('qE');b.disabled=true;b.className=good?'ok':'no';let head='';
   if(good){Q.done=1;LEARN.all[Q.s]=(LEARN.all[Q.s]|0)+1;if(!Q.miss)LEARN.ok[Q.s]=(LEARN.ok[Q.s]|0)+1;keepL();head='答對了！'+Q.win(Q.miss);for(const x of $('qA').children)x.disabled=true;$('qG').hidden=false;tune([523,659,784]);store();hud()}
@@ -780,7 +788,7 @@ $('says').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b
 addEventListener('pagehide',()=>{if(NET.role=='host')cast({t:'bye'});NET.peer?.destroy()});
 roomUi();
 // 每次更新遊戲，這裡和 version.txt 都要改成一樣的新號碼
-const VER=7;$('ver').textContent='第 '+VER+' 版';
+const VER=8;$('ver').textContent='第 '+VER+' 版';
 if(/^http/.test(location.protocol)&&/github\.io$/.test(location.hostname))fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t);if(v>VER&&G.mode=='title'&&!location.search.includes('v='+v))location.replace('?v='+v)}).catch(()=>{});
 let last=0;
 function frame(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;if(G.mode=='play'||NET.role&&!atTitle()){step(dt);hud();if(NET.role)netTick(dt)}else if(atTitle())G.t+=calm?0:dt;render();if(!G.stop)requestAnimationFrame(frame)}
