@@ -11,6 +11,8 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;overflow:hidden}
 body{background:#58b7e8;color:var(--ink);font:17px/1.5 Huninn,"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+canvas,#hud,.ov{transform-origin:0 0}
+html{overscroll-behavior:none}
 html,canvas,#hud,#hud *{touch-action:none}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 button{font:inherit;color:var(--ink);cursor:pointer;border:3px solid var(--ink);border-radius:14px;background:#fff;min-height:44px;padding:6px 16px;box-shadow:0 4px 0 var(--ink);touch-action:manipulation}
@@ -35,8 +37,8 @@ button.go{background:var(--sun);font-size:22px;padding:10px 30px}
 #toast{position:absolute;left:50%;top:25%;transform:translateX(-50%);background:var(--paper);border:3px solid var(--ink);border-radius:16px;padding:10px 22px;font-size:20px;text-align:center;width:max-content;max-width:88vw}
 .pad{position:absolute;bottom:70px;display:none}
 .touch .pad{display:block}
-#stick{left:22px;width:130px;height:130px;border-radius:50%;background:#fff6;border:3px solid var(--ink);pointer-events:auto;touch-action:none}
-#stick i{position:absolute;left:37px;top:37px;width:50px;height:50px;border-radius:50%;background:var(--paper);border:3px solid var(--ink)}
+#stick{left:30px;bottom:120px;width:130px;height:130px;border-radius:50%;background:#fff6;border:3px solid var(--ink);pointer-events:auto;touch-action:none}
+#stick i{position:absolute;left:30%;top:30%;width:40%;height:40%;border-radius:50%;background:var(--paper);border:3px solid var(--ink)}
 #acts{right:16px;width:170px;height:150px}
 #acts button{position:absolute;border-radius:50%;padding:0;touch-action:none}
 #bA{right:0;bottom:0;width:86px;height:86px;background:var(--sun);font-size:22px}
@@ -51,12 +53,14 @@ button.go{background:var(--sun);font-size:22px;padding:10px 30px}
 #title h1{font-size:clamp(44px,9vw,92px);line-height:1;margin:0;font-weight:400;color:#fff;-webkit-text-stroke:10px var(--ink);paint-order:stroke fill}
 #title p{margin:10px 0 0;font-size:19px;color:var(--ink)}
 #title #tkeys{display:none}.touch #title #tkeys{display:flex}.touch #keys{display:none}
+#ver{position:absolute;right:14px;bottom:10px;font-size:14px}
 #title .btns{display:flex;gap:12px;flex-wrap:wrap}
 #keys,#tkeys{background:var(--paper);border:3px solid var(--ink);border-radius:16px;padding:8px 14px;margin:0 0 12px;display:flex;flex-wrap:wrap;gap:2px 20px;max-width:760px}
 kbd{font:inherit;background:#fff;border:2px solid var(--ink);border-radius:7px;padding:0 7px}
+@media(min-width:700px) and (min-height:560px){#stick{left:9vw;bottom:20vh;width:176px;height:176px}#acts{right:6vw;bottom:17vh;width:230px;height:220px}#acts button{font-size:22px}#bA{width:116px;height:116px}#bB{right:132px;width:90px;height:90px}#bS{right:16px;bottom:134px;width:84px;height:84px}}
 @media(max-width:1000px){#boss{top:104px;width:min(380px,60vw)}}
-@media(max-width:560px){#boss{top:172px;width:80vw}#toast{top:240px}.pad{bottom:86px}#tools{flex-direction:column;align-items:flex-end}#tools button{padding:4px 12px}}
-@media(max-height:450px){.pad{bottom:16px}#quest{bottom:6px;font-size:14px;max-width:44vw}#title h1{font-size:44px}#title p{margin-top:4px}#boss{top:64px;width:36vw}#toast{top:124px;padding:5px 16px;font-size:17px}#title>div>div:last-child{display:flex;flex-direction:row-reverse;justify-content:flex-end;align-items:center;gap:12px}#title #keys,#title #tkeys{margin:0}.card{padding:12px 20px 16px}#set{margin:8px 0 12px}}
+@media(max-width:560px){#boss{top:172px;width:80vw}#toast{top:240px}#acts{bottom:100px}#tools{flex-direction:column;align-items:flex-end}#tools button{padding:4px 12px}}
+@media(max-height:450px){#stick{left:7vw;bottom:44px}#acts{right:5vw;bottom:24px}#quest{bottom:6px;font-size:14px;max-width:44vw}#title h1{font-size:44px}#title p{margin-top:4px}#boss{top:64px;width:36vw}#toast{top:124px;padding:5px 16px;font-size:17px}#title>div>div:last-child{display:flex;flex-direction:row-reverse;justify-content:flex-end;align-items:center;gap:12px}#title #keys,#title #tkeys{margin:0}.card{padding:12px 20px 16px}#set{margin:8px 0 12px}}
 #set{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:10px;margin:14px 0 20px}
 #set div{background:#fff;border-radius:16px;padding:10px 6px}
 #set svg{width:68px;height:68px;display:block;margin:auto}
@@ -78,7 +82,7 @@ kbd{font:inherit;background:#fff;border:2px solid var(--ink);border-radius:7px;p
   <div id="acts" class="pad"><button id="bS">旋風</button><button id="bB">盾牌</button><button id="bA">揮劍</button></div>
   <div id="quest"></div>
 </div>
-<div id="title" class="ov"><div>
+<div id="title" class="ov"><span id="ver"></span><div>
   <div><h1>怪獸成長記</h1><p>打怪獸，升等，長大，打敗三隻大 BOSS！</p></div>
   <div><div id="keys"><span><kbd>W A S D</kbd> 或 <kbd>方向鍵</kbd> 走路</span><span><kbd>空白鍵</kbd> 或 <kbd>J</kbd> 揮劍</span><span><kbd>K</kbd> 或 <kbd>C</kbd> 舉盾牌</span><span><kbd>L</kbd> 或 <kbd>Q</kbd> 旋風斬</span><span><kbd>E</kbd> 裝備</span></div>
   <div id="tkeys"><span>左邊圓盤：走路</span><span>右邊按鈕：揮劍、盾牌、旋風斬</span></div>
@@ -350,7 +354,7 @@ const shadow=(x,y,r,a=1)=>E(x,y,r*a,r*.34*a,'#0004');
 function hpBar(x,y,w,v,col){R(x-w/2,y,w,8,4,'#0009');if(v>0)R(x-w/2+1.5,y+1.5,(w-3)*v,5,2.5,col)}
 
 let vw=900,vh=620,S=1;
-function resize(){const d=Math.min(2,devicePixelRatio||1),w=innerWidth,h=innerHeight;cv.width=w*d;cv.height=h*d;S=Math.max(Math.min(w/900,h/620),h/H,.45);vw=w/S;vh=h/S;S*=d}
+function resize(){const d=Math.min(2,devicePixelRatio||1),w=document.documentElement.clientWidth,h=document.documentElement.clientHeight;cv.width=w*d;cv.height=h*d;S=Math.max(Math.min(w/900,h/620),h/H,.45);vw=w/S;vh=h/S;S*=d}
 function render(){
   c.setTransform(S,0,0,S,0,0);if(G.mode=='title')return poster();
   const h=hero,k=G.cam,tx=cl(h.x-vw/2+h.dir*40,0,Math.max(0,W-vw)),ty=cl(h.y-vh*.56,0,Math.max(0,H-vh));
@@ -434,16 +438,28 @@ addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('pointerdown',e=>{if(e.pointerType=='touch')document.body.classList.add('touch')},true);
 if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');
 for(const[i,k]of[['bA','atk'],['bB','block'],['bS','spin']]){const b=$(i);b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);key.add(k)});for(const x of['pointerup','pointercancel'])b.addEventListener(x,()=>key.delete(k))}
-{const s=$('stick'),n=s.firstElementChild,mv=e=>{const r=s.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/45,y=(e.clientY-r.top-r.height/2)/45;const l=Math.max(1,Math.hypot(x,y));joy.x=x/l;joy.y=y/l;n.style.transform=`translate(${joy.x*40}px,${joy.y*40}px)`};
- s.addEventListener('pointerdown',e=>{s.setPointerCapture(e.pointerId);mv(e)});s.addEventListener('pointermove',e=>{if(s.hasPointerCapture(e.pointerId))mv(e)});for(const x of['pointerup','pointercancel'])s.addEventListener(x,()=>{joy.x=joy.y=0;n.style.transform=''})}
-// iPad 和 iPhone：不讓兩根手指或連點把畫面放大（已經放大時，讓玩家可以縮回來）
-const zoomed=()=>(window.visualViewport?.scale||1)>1.05;
-const noZoom=e=>{if(e.cancelable&&!zoomed())e.preventDefault()};
-for(const x of['gesturestart','gesturechange','gestureend','dblclick'])document.addEventListener(x,noZoom,{passive:false});
-document.addEventListener('touchstart',e=>{if(e.touches.length>1&&zoomed())return;if(e.target.closest('.pad')||e.target==cv){if(e.cancelable)e.preventDefault()}},{passive:false});
-document.addEventListener('touchmove',e=>{if(G.mode=='play'||e.touches.length>1)noZoom(e)},{passive:false});
-document.addEventListener('touchend',e=>{if(e.target.closest('.pad')||e.target==cv)noZoom(e)},{passive:false});
+// 走路圓盤：按圓盤，或按畫面左半邊任何地方都可以走路
+{const s=$('stick'),n=s.firstElementChild;let id=null,cx=0,cy=0,R=60;
+ const mv=e=>{let x=(e.clientX-cx)/R/.7,y=(e.clientY-cy)/R/.7;const l=Math.max(1,Math.hypot(x,y));joy.x=x/l;joy.y=y/l;n.style.transform=`translate(${joy.x*60}%,${joy.y*60}%)`};
+ const down=e=>{if(id!=null||G.mode!='play')return;const r=s.getBoundingClientRect(),h=$('hud').getBoundingClientRect(),z=r.width/s.offsetWidth;
+  if(e.currentTarget==cv&&(e.pointerType!='touch'||e.clientX>h.left+h.width*.5||e.clientY<h.top+h.height*.3))return;
+  id=e.pointerId;R=r.width/2;cx=r.left+R;cy=r.top+R;
+  if(e.currentTarget==cv){const x=cl(e.clientX,h.left+R,h.right-R),y=cl(e.clientY,h.top+R,h.bottom-R);s.style.transform=`translate(${(x-cx)/z}px,${(y-cy)/z}px)`;cx=x;cy=y}
+  try{e.currentTarget.setPointerCapture(id)}catch{}mv(e)};
+ const up=e=>{if(e.pointerId!=id)return;id=null;joy.x=joy.y=0;n.style.transform=s.style.transform=''};
+ s.addEventListener('pointerdown',down);cv.addEventListener('pointerdown',down);
+ addEventListener('pointermove',e=>{if(e.pointerId==id&&G.mode=='play')mv(e)});for(const x of['pointerup','pointercancel'])addEventListener(x,up)}
+// iPad 和 iPhone：不讓兩根手指或連點把畫面放大
+const stop=e=>{if(e.cancelable)e.preventDefault()};
+for(const x of['gesturestart','gesturechange','gestureend','dblclick'])document.addEventListener(x,stop,{passive:false});
+for(const x of['touchstart','touchmove','touchend'])document.addEventListener(x,e=>{if(e.touches.length>1||e.target==cv||e.target.closest?.('.pad')||(x=='touchmove'&&G.mode=='play'))stop(e)},{passive:false,capture:true});
+// 萬一瀏覽器還是放大了，就把整個遊戲縮回來，按鍵永遠看得到
+function fit(v){if(!v)return;const z=v.scale>1.01,t=z?`translate(${v.offsetLeft}px,${v.offsetTop}px) scale(${1/v.scale})`:'';for(const e of[cv,$('hud'),...document.querySelectorAll('.ov')])if(e.style.transform!=t)e.style.transform=t}
+for(const x of['resize','scroll'])window.visualViewport?.addEventListener(x,()=>fit(window.visualViewport));
 addEventListener('resize',resize);
+// 每次更新遊戲，這裡和 version.txt 都要改成一樣的新號碼
+const VER=3;$('ver').textContent='第 '+VER+' 版';
+if(/^http/.test(location.protocol)&&/github\.io$/.test(location.hostname))fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t);if(v>VER&&G.mode=='title'&&!location.search.includes('v='+v))location.replace('?v='+v)}).catch(()=>{});
 let last=0;
 function frame(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;if(G.mode=='play'){step(dt);hud()}else if(G.mode=='title')G.t+=calm?0:dt;render();if(!G.stop)requestAnimationFrame(frame)}
 function start(d){resize();if(d?.lv){apply(d);hud();mode('play');pause()}else{const s=load();if(s&&(s.lv>1||s.xp>0)){$('contB').hidden=false;$('contB').textContent='繼續玩（'+(s.lv|0)+' 級）';$('newB').textContent='重新開始';$('newB').classList.remove('go')}}requestAnimationFrame(frame)}
