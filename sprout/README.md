@@ -3,5 +3,6 @@
 
 - 可以改的數字在 `index.html` 最上面的 `SET`、`COOL`、`KIND`（怪獸）、`CARD`（升級卡片）；數學題在 `MATH`，唐詩在 `POEM`。
 - 改了中文字以後：跑 `tools/build_zhuyin.py <bpmfvs 資料夾>` 重做字型，再用 `tools/multi.py <bpmfvs 資料夾>` 檢查破音字（寫在 `PHR`）。
+- 存檔在瀏覽器的 localStorage（`save`、`load`），五種發瘋的秒數在 `RAGE`。
 - 每次更新，`VER`、字型網址的 `?v=` 和 `version.txt` 一起加 1。
 - 注音字型取自字嗨注音 BpmfHuninn（ButTaiwan/bpmfvs），SIL Open Font License 1.1，見 `OFL.txt`。
